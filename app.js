@@ -1,10 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════
-   AUTO-TA EXAM GENERATOR — Agentic AI Workflow Engine
-   Multi-Agent: Manager → [Concept Writer ‖ Programmer ‖ Mathematician]
-                         → Editor (Compiler) → HITL Checkpoint
-   ═══════════════════════════════════════════════════════════════ */
 
-// ─── State ────────────────────────────────────────────────────────
 const State = {
   subject: '',
   totalMarks: 50,
@@ -22,7 +16,7 @@ const State = {
   iteration: 0,
 };
 
-// ─── Particle Background ──────────────────────────────────────────
+
 function initParticles() {
   const container = document.getElementById('particles');
   for (let i = 0; i < 30; i++) {
@@ -40,7 +34,7 @@ function initParticles() {
   }
 }
 
-// ─── Logging ─────────────────────────────────────────────────────
+
 function log(msg, type = 'info') {
   const out = document.getElementById('logOutput');
   const line = document.createElement('div');
@@ -51,7 +45,7 @@ function log(msg, type = 'info') {
   out.scrollTop = out.scrollHeight;
 }
 
-// ─── Pipeline Step State Manager ──────────────────────────────────
+
 function setStep(id, state /* idle|active|done|error */, statusText) {
   const ind = document.getElementById(`ind-${id}`);
   const st  = document.getElementById(`status-${id}`);
@@ -67,16 +61,16 @@ function resetPipeline() {
   });
 }
 
-// ─── Sleep util ───────────────────────────────────────────────────
+
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// ─── Question Bank Templates ──────────────────────────────────────
+
 function pickRandom(arr, n) {
   const shuffled = [...arr].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, n);
 }
 
-// ─── AGENT A: Concept Writer ──────────────────────────────────────
+
 async function agentConceptWriter(state) {
   setStep('concept', 'active', '✍️ Drafting theory questions...');
   log('► Agent A (Concept Writer) activated — generating SAQ/MCQ/Long-Answer', 'agent');
@@ -86,11 +80,11 @@ async function agentConceptWriter(state) {
   const diff = state.difficulty;
   const topic = state.topicFocus || sub;
 
-  // MCQ Bank
+  
   const mcqBank = generateMCQs(sub, topic, diff);
-  // Short Answer Bank
+  
   const saqBank = generateSAQs(sub, topic, diff);
-  // Long Answer Bank
+  
   const laqBank = generateLAQs(sub, topic, diff);
 
   log('✓ Agent A — Theory questions drafted', 'success');
@@ -98,7 +92,7 @@ async function agentConceptWriter(state) {
   return { mcqs: mcqBank, saqs: saqBank, laqs: laqBank };
 }
 
-// ─── AGENT B: Programmer ─────────────────────────────────────────
+
 async function agentProgrammer(state) {
   setStep('programmer', 'active', '💻 Generating coding tasks...');
   log('► Agent B (Programmer) activated — generating code problems', 'agent');
@@ -114,7 +108,7 @@ async function agentProgrammer(state) {
   return { codeQuestions: codeQs };
 }
 
-// ─── AGENT C: Mathematician ───────────────────────────────────────
+
 async function agentMathematician(state) {
   setStep('math', 'active', '∑ Creating numerical problems...');
   log('► Agent C (Mathematician) activated — computing numerical problems', 'agent');
@@ -130,7 +124,7 @@ async function agentMathematician(state) {
   return { numericalQuestions: numQs };
 }
 
-// ─── EDITOR (Compiler Agent) ──────────────────────────────────────
+
 async function agentEditor(state, conceptDraft, coderDraft, mathDraft) {
   setStep('editor', 'active', '📝 Compiling & formatting...');
   log('► Editor Agent (Compiler) — gathering all drafts and assembling paper', 'agent');
@@ -139,7 +133,7 @@ async function agentEditor(state, conceptDraft, coderDraft, mathDraft) {
   const qTypes = state.qTypes;
   const totalMarks = state.totalMarks;
 
-  // Smart mark allocation
+  
   const allocation = allocateMarks(totalMarks, qTypes, conceptDraft, coderDraft, mathDraft, state.difficulty);
 
   log('✓ Editor — Paper compiled & formatted', 'success');
@@ -147,7 +141,7 @@ async function agentEditor(state, conceptDraft, coderDraft, mathDraft) {
   return allocation;
 }
 
-// ─── MANAGER (Router Agent) ───────────────────────────────────────
+
 async function agentManager(state) {
   setStep('manager', 'active', '🔀 Routing to parallel agents...');
   log('► Manager Agent (Router) — analyzing prompt, routing to specialist agents', 'agent');
@@ -157,20 +151,20 @@ async function agentManager(state) {
   setStep('manager', 'done', '✓ Done — Routed');
 }
 
-// ─── MAIN ORCHESTRATION ───────────────────────────────────────────
+
 async function runAgenticWorkflow(state) {
   State.iteration++;
   log(`═══ Run #${State.iteration} initiated ═══`, 'system');
 
-  // Reset UI
+  
   resetPipeline();
   document.getElementById('resultSection').style.display = 'none';
 
-  // Step 1: Manager Agent
+  
   await agentManager(state);
   await sleep(300);
 
-  // Step 2: FAN-OUT — run 3 agents in parallel
+  
   log('⚡ FAN-OUT: Spawning parallel agents...', 'warning');
   const [conceptDraft, coderDraft, mathDraft] = await Promise.all([
     agentConceptWriter(state),
@@ -181,19 +175,19 @@ async function runAgenticWorkflow(state) {
   log('⚡ FAN-IN: All agents completed. Aggregating...', 'warning');
   await sleep(300);
 
-  // Step 3: Editor / Compiler
+  
   const compiledPaper = await agentEditor(state, conceptDraft, coderDraft, mathDraft);
   State.finalPaper = compiledPaper;
 
-  // Step 4: HITL Checkpoint
+  
   setStep('review', 'active', '⏸ Awaiting professor review...');
   log('⏸ CHECKPOINT: System paused — Human-in-the-loop review required', 'warning');
   await sleep(400);
 
-  // Render the paper
+  
   renderExamPaper(state, compiledPaper);
 
-  // Show result section
+  
   const resultSection = document.getElementById('resultSection');
   resultSection.style.display = 'block';
   resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -202,13 +196,13 @@ async function runAgenticWorkflow(state) {
   log('✓ Draft ready for professor review. Approve or send feedback.', 'success');
 }
 
-// ─── Mark Allocation ─────────────────────────────────────────────
+
 function allocateMarks(total, qTypes, conceptDraft, coderDraft, mathDraft, difficulty) {
   const sections = [];
   let remaining = total;
   const has = type => qTypes.includes(type);
 
-  // Base weights per section
+  
   const weights = {
     mcq:       has('mcq')       ? 1.0 : 0,
     saq:       has('saq')       ? 1.5 : 0,
@@ -224,7 +218,7 @@ function allocateMarks(total, qTypes, conceptDraft, coderDraft, mathDraft, diffi
     marksMap[k] = Math.floor((weights[k] / totalWeight) * total);
   });
 
-  // MCQ Section
+  
   if (has('mcq') && marksMap.mcq > 0) {
     const marksPerQ = difficulty === 'easy' ? 1 : difficulty === 'advanced' ? 3 : 2;
     const count = Math.max(2, Math.floor(marksMap.mcq / marksPerQ));
@@ -239,7 +233,7 @@ function allocateMarks(total, qTypes, conceptDraft, coderDraft, mathDraft, diffi
     remaining -= count * marksPerQ;
   }
 
-  // SAQ Section
+  
   if (has('saq') && marksMap.saq > 0) {
     const marksPerQ = difficulty === 'easy' ? 2 : difficulty === 'advanced' ? 5 : 3;
     const count = Math.max(2, Math.floor(marksMap.saq / marksPerQ));
@@ -253,7 +247,7 @@ function allocateMarks(total, qTypes, conceptDraft, coderDraft, mathDraft, diffi
     });
   }
 
-  // Coding Problems
+  
   if (has('code') && marksMap.code > 0) {
     const marksPerQ = difficulty === 'easy' ? 4 : difficulty === 'advanced' ? 10 : 7;
     const count = Math.max(1, Math.floor(marksMap.code / marksPerQ));
@@ -267,7 +261,7 @@ function allocateMarks(total, qTypes, conceptDraft, coderDraft, mathDraft, diffi
     });
   }
 
-  // Numerical Problems
+  
   if (has('numerical') && marksMap.numerical > 0) {
     const marksPerQ = difficulty === 'easy' ? 3 : difficulty === 'advanced' ? 8 : 5;
     const count = Math.max(1, Math.floor(marksMap.numerical / marksPerQ));
@@ -281,7 +275,7 @@ function allocateMarks(total, qTypes, conceptDraft, coderDraft, mathDraft, diffi
     });
   }
 
-  // Long Answer Questions
+  
   if (has('long') && marksMap.long > 0) {
     const marksPerQ = difficulty === 'easy' ? 5 : difficulty === 'advanced' ? 15 : 10;
     const count = Math.max(1, Math.floor(marksMap.long / marksPerQ));
@@ -296,13 +290,13 @@ function allocateMarks(total, qTypes, conceptDraft, coderDraft, mathDraft, diffi
     });
   }
 
-  // Re-calculate total
+  
   const computedTotal = sections.reduce((s, sec) => s + sec.totalMarks, 0);
 
   return { sections, computedTotal, requestedTotal: total };
 }
 
-// ─── Render Exam Paper ────────────────────────────────────────────
+
 function renderExamPaper(state, paper) {
   const el = document.getElementById('examPaperContent');
   const examTypeLabel = {
@@ -389,13 +383,13 @@ function renderExamPaper(state, paper) {
   el.innerHTML = html;
 }
 
-// ─── APPROVE PAPER ────────────────────────────────────────────────
+
 function approvePaper() {
   setStep('review', 'done', '✓ Approved by Professor');
   log('✅ Professor approved the exam paper!', 'success');
   log('📄 Triggering PDF download...', 'info');
 
-  // Trigger print/PDF
+  
   const printContents = document.getElementById('paperContainer').innerHTML;
   const win = window.open('', '_blank');
   win.document.write(`
@@ -431,7 +425,7 @@ function approvePaper() {
   showToast('✓ Paper approved! Print dialog opened.', 'success');
 }
 
-// ─── FEEDBACK MODAL ───────────────────────────────────────────────
+
 function showFeedbackModal() {
   document.getElementById('feedbackModal').style.display = 'flex';
   document.getElementById('feedbackText').value = '';
@@ -456,12 +450,12 @@ async function submitFeedback() {
   showGeneratingState(false);
 }
 
-// ─── FORM SUBMISSION ──────────────────────────────────────────────
+
 document.getElementById('examForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const form = e.target;
 
-  // Read state
+  
   State.subject    = form.subjectName.value.trim() || 'Computer Science';
   State.totalMarks = parseInt(form.totalMarks.value) || 50;
   State.duration   = parseInt(form.duration.value) || 180;
@@ -473,7 +467,7 @@ document.getElementById('examForm').addEventListener('submit', async (e) => {
 
   if (!State.qTypes.length) State.qTypes = ['saq', 'long'];
 
-  // Clear log
+  
   document.getElementById('logOutput').innerHTML = '';
   log('★ Exam generation request received', 'system');
 
@@ -501,7 +495,7 @@ function showGeneratingState(isGenerating) {
   }
 }
 
-// ─── TOAST ────────────────────────────────────────────────────────
+
 function showToast(msg, type = 'info') {
   const toast = document.createElement('div');
   toast.style.cssText = `
@@ -523,10 +517,6 @@ function showToast(msg, type = 'info') {
   setTimeout(() => toast.remove(), 4000);
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// QUESTION GENERATION ENGINE
-// Dynamic template-based generation keyed by subject keywords
-// ═══════════════════════════════════════════════════════════════════
 
 function detectDomain(subject) {
   const s = (subject + ' ').toLowerCase();
@@ -594,7 +584,7 @@ function generateMCQs(subject, topic, difficulty) {
   };
 
   const list = pools[domain] || pools.general;
-  // Ensure we always have enough
+  
   while (list.length < 12) list.push(...(pools.general || list));
   return list;
 }
@@ -742,7 +732,7 @@ function generateNumericalProblems(subject, topic, difficulty) {
   return list;
 }
 
-// ─── Checkbox interactive fix ─────────────────────────────────────
+
 document.querySelectorAll('.checkbox-item').forEach(item => {
   item.addEventListener('click', function() {
     const cb = this.querySelector('input[type="checkbox"]');
@@ -761,7 +751,7 @@ document.querySelectorAll('.checkbox-item').forEach(item => {
       this.querySelector('.checkmark').style.borderColor = '';
     }
   });
-  // Trigger initial state for pre-checked boxes
+  
   const cb = item.querySelector('input[type="checkbox"]');
   if (cb.checked) {
     item.style.color = 'var(--primary)';
@@ -772,7 +762,6 @@ document.querySelectorAll('.checkbox-item').forEach(item => {
   }
 });
 
-// ─── Smooth scroll for anchor links ──────────────────────────────
 document.querySelectorAll('a[href^="#"]').forEach(a => {
   a.addEventListener('click', e => {
     e.preventDefault();
@@ -781,5 +770,5 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
   });
 });
 
-// ─── Init ─────────────────────────────────────────────────────────
+
 initParticles();
